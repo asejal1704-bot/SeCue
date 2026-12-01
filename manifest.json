@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "SECUE - Your Happy Space",
+  "short_name": "SECUE",
+  "description": "Your little space for reminders, tasks and personal notes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaf3",
+  "theme_color": "#fff0f6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
