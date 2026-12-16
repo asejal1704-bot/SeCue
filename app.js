@@ -15,9 +15,10 @@ let tasks = loadData(STORAGE.tasks, []);
 let notes = loadData(STORAGE.notes, []);
 
 let currentFilter = "all";
-let calendarDate = new Date();
-let selectedDate = formatDate(new Date());
+let calendarDate = new Date(2026, 11, 17);
+let selectedDate = "2026-12-17";
 let editingNoteId = null;
+let reminderFilter = "upcoming";
 
 /* =========================================
    BASIC HELPERS
@@ -113,19 +114,26 @@ themeToggle?.addEventListener("click", () => {
 
 document.querySelectorAll(".tab").forEach(button => {
     button.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(tab => {
-            tab.classList.remove("active");
-        });
-
-        document.querySelectorAll(".panel").forEach(panel => {
-            panel.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        const target = document.getElementById(button.dataset.tab);
-        if (target) target.classList.add("active");
+        activatePanel(button.dataset.tab, button);
     });
+});
+
+function activatePanel(id, activeTab = null) {
+    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
+    if (activeTab) activeTab.classList.add("active");
+    const target = document.getElementById(id);
+    if (target) target.classList.add("active");
+    if (id === "tasks" && activeTab?.dataset.filter === "done") {
+        currentFilter = "done";
+        document.querySelectorAll(".filter").forEach(filter => filter.classList.toggle("active", filter.dataset.filter === "done"));
+        renderTasks();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click", () => activatePanel(button.dataset.go, button));
 });
 
 /* =========================================
@@ -138,7 +146,15 @@ function renderStats() {
 
     document.getElementById("pendingCount").textContent = pending;
     document.getElementById("doneCount").textContent = completed;
-    document.getElementById("reminderCount").textContent = reminders.length;
+    document.getElementById("reminderCount").textContent = reminders.filter(reminder => !reminder.completed).length;
+
+    const quickNotes = document.getElementById("quickNotesPreview");
+    if (quickNotes) {
+        const note = notes.find(item => item.pinned) || notes[0];
+        quickNotes.innerHTML = note
+            ? `${escapeHTML(note.title)}<br>${escapeHTML(note.body).replace(/\n/g, " ").slice(0, 54)}`
+            : "💡 Brainstorming ideas,<br>daily goals, sweet reminders";
+    }
 
     document.getElementById("todayLabel").textContent =
         new Date().toLocaleDateString("en-IN", {
@@ -214,7 +230,10 @@ function readFileAsDataURL(file) {
 function renderReminders() {
     const container = document.getElementById("reminderList");
 
-    const sorted = [...reminders].sort((a, b) =>
+    const visible = reminders.filter(reminder => reminderFilter === "completed"
+        ? reminder.completed
+        : !reminder.completed);
+    const sorted = [...visible].sort((a, b) =>
         `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`)
     );
 
@@ -240,6 +259,9 @@ function renderReminders() {
             </div>
 
             <div class="item-actions">
+                <button type="button" data-action="toggle-reminder" data-id="${reminder.id}">
+                    ${reminder.completed ? "↩️ Reopen" : "✓ Mark done"}
+                </button>
                 ${reminder.audio ? `
                     <button type="button" data-action="play-audio" data-id="${reminder.id}">
                         ▶️ Play Alarm
@@ -267,6 +289,13 @@ document.getElementById("reminderList").addEventListener("click", event => {
 
     if (!reminder) return;
 
+    if (action === "toggle-reminder") {
+        reminder.completed = !reminder.completed;
+        saveData();
+        renderAll();
+        return;
+    }
+
     if (action === "delete-reminder") {
         if (!confirm("Delete this reminder? 🥺")) return;
 
@@ -278,6 +307,16 @@ document.getElementById("reminderList").addEventListener("click", event => {
     if (action === "play-audio" && reminder.audio) {
         playAlarm(reminder.audio);
     }
+});
+
+document.querySelectorAll("[data-reminder-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+        reminderFilter = button.dataset.reminderFilter;
+        document.querySelectorAll("[data-reminder-filter]").forEach(filter =>
+            filter.classList.toggle("active", filter === button)
+        );
+        renderReminders();
+    });
 });
 
 function playAlarm(audioData) {
@@ -571,19 +610,23 @@ noteForm.addEventListener("submit", event => {
 
 function renderNotes() {
     const container = document.getElementById("noteList");
+    const query = (document.getElementById("noteSearch")?.value || "").trim().toLocaleLowerCase();
+    const visibleNotes = [...notes].filter(note =>
+        `${note.title} ${note.body}`.toLocaleLowerCase().includes(query)
+    ).sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
-    if (notes.length === 0) {
+    if (visibleNotes.length === 0) {
         container.innerHTML = `
             <div class="item-card">
-                <h3>📔 Your journal is waiting!</h3>
-                <p>Write your first little note here.</p>
+                <h3>${query ? "🔎 No notes found" : "📔 Your journal is waiting!"}</h3>
+                <p>${query ? "Try another search." : "Write your first little note here."}</p>
             </div>
         `;
         return;
     }
 
-    container.innerHTML = [...notes].reverse().map(note => `
-        <article class="item-card">
+    container.innerHTML = visibleNotes.reverse().map(note => `
+        <article class="item-card ${note.pinned ? "pinned-note" : ""}">
             <h3>💌 ${escapeHTML(note.title)}</h3>
             <p>${escapeHTML(note.body).replace(/\n/g, "<br>")}</p>
 
@@ -596,6 +639,9 @@ function renderNotes() {
             </div>
 
             <div class="item-actions">
+                <button type="button" data-action="toggle-pin" data-id="${note.id}">
+                    ${note.pinned ? "📌 Unpin" : "📍 Pin"}
+                </button>
                 <button type="button" data-action="edit-note" data-id="${note.id}">
                     ✏️ Edit
                 </button>
@@ -607,12 +653,47 @@ function renderNotes() {
     `).join("");
 }
 
+/* QUICK ADD */
+const quickDialog = document.getElementById("quickDialog");
+document.getElementById("quickAdd")?.addEventListener("click", () => quickDialog.showModal());
+document.getElementById("commandOpen")?.addEventListener("click", () => quickDialog.showModal());
+document.getElementById("commandSend")?.addEventListener("click", () => quickDialog.showModal());
+document.querySelectorAll("[data-quick]").forEach(button => {
+    button.addEventListener("click", () => {
+        const target = button.dataset.quick;
+        quickDialog.close();
+        activatePanel(target);
+        const inputId = target === "tasks" ? "taskTitle" : target === "reminders" ? "reminderTitle" : "noteTitle";
+        document.getElementById(inputId)?.focus();
+    });
+});
+
+document.getElementById("commandForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    const input = document.getElementById("commandInput");
+    const value = input.value.trim();
+    if (!value) return;
+    tasks.push({ id: createId(), title: value, date: "", priority: "Medium", completed: false });
+    saveData();
+    input.value = "";
+    quickDialog.close();
+    renderAll();
+    activatePanel("tasks");
+});
+
 document.getElementById("noteList").addEventListener("click", event => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
 
     const note = notes.find(item => item.id === button.dataset.id);
     if (!note) return;
+
+    if (button.dataset.action === "toggle-pin") {
+        note.pinned = !note.pinned;
+        saveData();
+        renderAll();
+        return;
+    }
 
     if (button.dataset.action === "edit-note") {
         editingNoteId = note.id;
@@ -646,6 +727,8 @@ document.getElementById("noteList").addEventListener("click", event => {
     }
 });
 
+document.getElementById("noteSearch")?.addEventListener("input", renderNotes);
+
 /* =========================================
    MINI CALENDAR 📅
 ========================================= */
@@ -664,6 +747,10 @@ function renderCalendar() {
         month: "long",
         year: "numeric"
     });
+    const selected = new Date(`${selectedDate}T12:00:00`);
+    document.getElementById("todayLabel").textContent = selected.toLocaleDateString("en-IN", {
+        weekday: "long", day: "numeric", month: "long"
+    }) + " 📅";
 
     let html = "";
 
@@ -716,6 +803,7 @@ calendarGrid.addEventListener("click", event => {
     if (!dayButton) return;
 
     selectedDate = dayButton.dataset.date;
+    document.getElementById("reminderDate").value = selectedDate;
     renderCalendar();
 });
 
@@ -858,6 +946,8 @@ importFile.addEventListener("change", async () => {
 ========================================= */
 
 function renderAll() {
+    const reminderDate = document.getElementById("reminderDate");
+    if (reminderDate && !reminderDate.value) reminderDate.value = selectedDate;
     renderStats();
     renderReminders();
     renderTasks();
