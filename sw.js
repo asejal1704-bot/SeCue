@@ -3,7 +3,7 @@
    SECUE 🎀 - SERVICE WORKER
 ========================================= */
 
-const CACHE_NAME = "secue-cache-v1";
+const CACHE_NAME = "secue-cache-v5";
 
 const APP_FILES = [
     "./",

@@ -1,264 +1,152 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#fff0f6">
-    <meta name="description" content="SECUE - Your little space for a more organised life.">
-    <title>SECUE 🎀 | Your Happy Space</title>
-
+    <meta name="theme-color" content="#ffc34d">
+    <meta name="description" content="SECUE — your daily reminders, tasks and notes in one sunny space.">
+    <title>SunTime | SECUE</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css">
-
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
-
 <body>
+    <div class="clock-decor clock-one" aria-hidden="true"><i></i></div>
+    <div class="clock-decor clock-two" aria-hidden="true"><i></i></div>
+    <div class="clock-decor clock-three" aria-hidden="true"><i></i></div>
+    <div class="clock-decor clock-four" aria-hidden="true"><i></i></div>
+    <div class="clock-decor clock-five" aria-hidden="true"><i></i></div>
+    <div class="clock-decor clock-six" aria-hidden="true"><i></i></div>
+    <div class="clock-decor clock-seven" aria-hidden="true"><i></i></div>
+    <div class="clock-decor clock-eight" aria-hidden="true"><i></i></div>
+    <div class="decor-bell decor-bell-left" aria-hidden="true">🔔</div>
+    <div class="decor-bell decor-bell-right" aria-hidden="true">🔔</div>
+    <div class="decor-check" aria-hidden="true">✓</div>
 
-<header class="topbar">
-    <div class="brand">
-        <div class="brand-icon">🎀</div>
-        <div>
-            <h1>SECUE<span>.</span></h1>
-            <p>Your little happy space ✨</p>
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="#dashboard" aria-label="SunTime dashboard">
+                <span class="brand-mark" aria-hidden="true">🔔</span>
+                <span class="brand-name">SunTime</span>
+            </a>
+
+            <nav class="tabs" aria-label="App sections">
+                <button class="tab active" data-tab="dashboard" type="button">Dashboard</button>
+                <button class="tab" data-tab="reminders" type="button">Reminders</button>
+                <button class="tab" data-tab="tasks" type="button">To-Do List</button>
+                <button class="tab" data-tab="notes" type="button">Notes</button>
+                <button class="tab" data-tab="calendar" type="button">Calendar</button>
+            </nav>
+
+            <div class="header-right">
+                <button id="addNew" class="add-button" type="button"><span aria-hidden="true">＋</span> Add New</button>
+                <div class="header-date" id="todayLabel">07:30 AM · Sun, 16 Dec</div>
+                <button id="profileButton" class="profile-button" type="button" aria-label="Open app settings">S</button>
+            </div>
+        </header>
+
+        <div class="utility-row" aria-label="App options">
+            <button id="themeToggle" class="utility-button" type="button">☼ <span>Light mode</span></button>
+            <button id="notifyBtn" class="utility-button" type="button">♧ <span>Enable notifications</span></button>
         </div>
-    </div>
 
-    <div class="header-actions">
-        <button id="themeToggle" class="outline-btn" type="button">🌙 Dark Mode</button>
-        <button id="notifyBtn" class="outline-btn" type="button">🔔 Enable Notifications</button>
-    </div>
-</header>
+        <section id="dashboard" class="panel dashboard-panel active" aria-label="Dashboard">
+            <div class="dashboard-grid">
+                <section class="dashboard-card reminder-dashboard-card">
+                    <div class="dashboard-card-heading">
+                        <div class="heading-symbol" aria-hidden="true">◷</div>
+                        <div><h1>Morning Reminders</h1><p>Rich warm Routine</p></div>
+                        <span class="heading-action" aria-hidden="true">♧</span>
+                    </div>
+                    <div id="dashboardReminders" class="dashboard-items"></div>
+                    <button class="text-link" data-open-tab="reminders" type="button">View all reminders <span>→</span></button>
+                </section>
 
-<main class="page">
+                <section class="dashboard-card todo-dashboard-card">
+                    <div class="dashboard-card-heading">
+                        <div class="heading-symbol check-symbol" aria-hidden="true">✓</div>
+                        <div><h2>Daily To-Do List</h2><p id="taskProgressLabel">0 of 0 Completed (0%)</p></div>
+                    </div>
+                    <div class="progress-track" aria-hidden="true"><span id="taskProgressBar"></span></div>
+                    <div id="dashboardTasks" class="dashboard-items task-preview-list"></div>
+                    <button class="quick-add-task" data-open-tab="tasks" type="button"><span>＋</span> Add a new task... <b>＋</b></button>
+                </section>
 
-    <!-- WELCOME -->
-    <section class="welcome card">
-        <div class="welcome-content">
-            <p class="eyebrow">🌷 A FRESH START, EVERY DAY</p>
-            <h2>Hello, beautiful! 💗</h2>
-            <p>Make today count, one little step at a time. You've got this! 🦋</p>
-        </div>
-
-        <div class="welcome-decoration">
-            <span>🌸</span><span>✨</span><span>💗</span>
-        </div>
-
-        <div class="date-chip" id="todayLabel">Today 📅</div>
-    </section>
-
-    <!-- MINI CALENDAR -->
-    <section class="calendar-card card">
-        <div class="calendar-heading">
-            <div>
-                <p class="eyebrow">PLAN YOUR LITTLE MOMENTS 🌼</p>
-                <h2>My Calendar 📅</h2>
+                <section class="dashboard-card notes-dashboard-card">
+                    <div class="dashboard-card-heading">
+                        <div class="heading-symbol note-symbol" aria-hidden="true">▧</div>
+                        <div><h2>Quick Notes</h2></div>
+                        <span class="heading-action pin-symbol" aria-hidden="true">◆</span>
+                    </div>
+                    <div id="dashboardNotes" class="dashboard-items note-preview-list"></div>
+                    <button class="text-link" data-open-tab="notes" type="button">View all notes <span>→</span></button>
+                </section>
             </div>
 
-            <div class="calendar-navigation">
-                <button id="prevMonth" type="button" aria-label="Previous month">‹</button>
-                <button id="nextMonth" type="button" aria-label="Next month">›</button>
+            <footer class="app-footer">
+                <span><strong>SunTime</strong> · SECUE</span>
+                <span class="footer-links"><a href="#about">About</a><a href="#contact">Contact</a><a href="#terms">Terms</a><a href="#privacy">Privacy</a></span>
+                <span class="footer-caption">Your day, in a sunny rhythm</span>
+            </footer>
+        </section>
+
+        <section id="reminders" class="panel feature-panel">
+            <header class="section-heading"><div><p class="eyebrow">MAKE TIME FOR WHAT MATTERS</p><h1>Reminders</h1><p class="muted">Schedule a moment and choose an alarm sound.</p></div></header>
+            <form id="reminderForm" class="form-card">
+                <h2>Create a reminder</h2>
+                <label>What should you remember?<input id="reminderTitle" type="text" required maxlength="90" placeholder="e.g. Submit my assignment..."></label>
+                <div class="two-col"><label>Date<input id="reminderDate" type="date" required></label><label>Time<input id="reminderTime" type="time" required></label></div>
+                <label>A little description (optional)<textarea id="reminderDetails" rows="3" placeholder="Add some details here..."></textarea></label>
+                <label>Add your favourite alarm sound<input id="reminderAudio" type="file" accept="audio/*"></label>
+                <p class="hint">Reminder alerts and audio are best-effort while SECUE is active.</p>
+                <button class="primary-btn" type="submit">Save Reminder</button>
+            </form>
+            <div id="reminderList" class="item-list"></div>
+        </section>
+
+        <section id="tasks" class="panel feature-panel">
+            <header class="section-heading"><div><p class="eyebrow">ONE THING AT A TIME</p><h1>To-Do List</h1><p class="muted">Small steps add up to a good day.</p></div></header>
+            <form id="taskForm" class="form-card">
+                <h2>Add a new task</h2>
+                <label>What needs to be done?<input id="taskTitle" type="text" required maxlength="100" placeholder="e.g. Complete Java practice..."></label>
+                <div class="two-col"><label>Due date (optional)<input id="taskDate" type="date"></label><label>Priority<select id="taskPriority"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></label></div>
+                <button class="primary-btn" type="submit">Add My Task</button>
+            </form>
+            <div class="filter-row"><button class="filter active" data-filter="all" type="button">All</button><button class="filter" data-filter="open" type="button">Pending</button><button class="filter" data-filter="done" type="button">Completed</button></div>
+            <div id="taskList" class="item-list"></div>
+        </section>
+
+        <section id="notes" class="panel feature-panel">
+            <header class="section-heading"><div><p class="eyebrow">KEEP A LITTLE SPACE FOR IDEAS</p><h1>Notes</h1><p class="muted">Your thoughts, saved in one place.</p></div></header>
+            <form id="noteForm" class="form-card">
+                <h2>Write a note</h2>
+                <label>Note title<input id="noteTitle" type="text" required maxlength="90" placeholder="e.g. My future plans..."></label>
+                <label>Your thoughts<textarea id="noteBody" rows="6" required placeholder="Write anything you want to remember..."></textarea></label>
+                <button class="primary-btn" type="submit">Save My Note</button>
+            </form>
+            <div id="noteList" class="item-list"></div>
+        </section>
+
+        <section id="calendar" class="panel feature-panel">
+            <header class="section-heading"><div><p class="eyebrow">SEE WHAT’S AHEAD</p><h1>Calendar</h1><p class="muted">Browse your reminders by date.</p></div></header>
+            <div class="calendar-card">
+                <div class="calendar-heading"><h2>Monthly Calendar</h2><div class="calendar-navigation"><button id="prevMonth" type="button" aria-label="Previous month">‹</button><button id="nextMonth" type="button" aria-label="Next month">›</button></div></div>
+                <div class="calendar-month" id="calendarMonth">Month Year</div>
+                <div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+                <div id="calendarGrid" class="calendar-grid"></div>
+                <div class="calendar-legend"><span><i class="legend-today"></i> Today</span><span><i class="legend-event"></i> Reminder</span><span><i class="legend-selected"></i> Selected date</span></div>
+                <div class="selected-date-area"><h3 id="selectedDateLabel">Select a date</h3><div id="selectedDateEvents" class="calendar-events"><p class="muted">Your reminders for the selected date will appear here.</p></div></div>
             </div>
-        </div>
+        </section>
 
-        <div class="calendar-month" id="calendarMonth">Month Year</div>
-
-        <div class="calendar-weekdays">
-            <span>Sun</span>
-            <span>Mon</span>
-            <span>Tue</span>
-            <span>Wed</span>
-            <span>Thu</span>
-            <span>Fri</span>
-            <span>Sat</span>
-        </div>
-
-        <div id="calendarGrid" class="calendar-grid"></div>
-
-        <div class="calendar-legend">
-            <span><i class="legend-today"></i> Today</span>
-            <span><i class="legend-event"></i> Reminder</span>
-            <span><i class="legend-selected"></i> Selected date</span>
-        </div>
-
-        <div class="selected-date-area">
-            <h3 id="selectedDateLabel">🌷 Select a date</h3>
-            <div id="selectedDateEvents" class="calendar-events">
-                <p class="muted">Your reminders for the selected date will appear here.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- DASHBOARD STATS -->
-    <section class="stats">
-        <article class="stat card">
-            <div class="stat-icon">📝</div>
-            <span>Pending Tasks</span>
-            <strong id="pendingCount">0</strong>
-            <small>Little things to do 🌼</small>
-        </article>
-
-        <article class="stat card">
-            <div class="stat-icon">🌟</div>
-            <span>Completed</span>
-            <strong id="doneCount">0</strong>
-            <small>Look at you go! 💕</small>
-        </article>
-
-        <article class="stat card">
-            <div class="stat-icon">⏰</div>
-            <span>Reminders</span>
-            <strong id="reminderCount">0</strong>
-            <small>Never forget a thing 🎀</small>
-        </article>
-    </section>
-
-    <!-- NAVIGATION -->
-    <nav class="tabs" aria-label="App sections">
-        <button class="tab active" data-tab="reminders">⏰ Reminders</button>
-        <button class="tab" data-tab="tasks">✅ To-do List</button>
-        <button class="tab" data-tab="notes">📔 My Notes</button>
-    </nav>
-
-    <!-- REMINDERS -->
-    <section id="reminders" class="panel active">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">DON'T LET IT SLIP AWAY 💭</p>
-                <h2>My Reminders 🌷</h2>
-                <p class="muted">Important moments deserve a reminder!</p>
-            </div>
-        </div>
-
-        <form id="reminderForm" class="card form-card">
-            <h3>💌 Create a reminder</h3>
-
-            <label>
-                What should you remember? 💗
-                <input id="reminderTitle" type="text" required maxlength="90" placeholder="e.g. Submit my assignment...">
-            </label>
-
-            <div class="two-col">
-                <label>📅 Date
-                    <input id="reminderDate" type="date" required>
-                </label>
-
-                <label>⏰ Time
-                    <input id="reminderTime" type="time" required>
-                </label>
-            </div>
-
-            <label>📝 A little description (optional)
-                <textarea id="reminderDetails" rows="3" placeholder="Add some details here..."></textarea>
-            </label>
-
-            <label>🎵 Add your favourite alarm sound
-                <input id="reminderAudio" type="file" accept="audio/*">
-            </label>
-
-            <p class="hint">💡 Reminder alerts and audio are best-effort while SECUE is active.</p>
-
-            <button class="primary-btn" type="submit">💗 Save Reminder</button>
-        </form>
-
-        <div id="reminderList" class="item-list"></div>
-    </section>
-
-    <!-- TASKS -->
-    <section id="tasks" class="panel">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">SMALL STEPS, BIG DREAMS 🌈</p>
-                <h2>My To-do List ✅</h2>
-                <p class="muted">Every little achievement matters!</p>
-            </div>
-        </div>
-
-        <form id="taskForm" class="card form-card">
-            <h3>🌸 Add a new task</h3>
-
-            <label>What needs to be done?
-                <input id="taskTitle" type="text" required maxlength="100" placeholder="e.g. Complete Java practice...">
-            </label>
-
-            <div class="two-col">
-                <label>📅 Due date (optional)
-                    <input id="taskDate" type="date">
-                </label>
-
-                <label>⭐ Priority
-                    <select id="taskPriority">
-                        <option value="Medium">💛 Medium</option>
-                        <option value="High">❤️ High</option>
-                        <option value="Low">💚 Low</option>
-                    </select>
-                </label>
-            </div>
-
-            <button class="primary-btn" type="submit">✨ Add My Task</button>
-        </form>
-
-        <div class="filter-row">
-            <button class="filter active" data-filter="all">🌷 All</button>
-            <button class="filter" data-filter="open">⏳ Pending</button>
-            <button class="filter" data-filter="done">🌟 Completed</button>
-        </div>
-
-        <div id="taskList" class="item-list"></div>
-    </section>
-
-    <!-- NOTES -->
-    <section id="notes" class="panel">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">YOUR THOUGHTS MATTER 💭</p>
-                <h2>My Little Journal 📔</h2>
-                <p class="muted">A safe little corner for your thoughts and ideas.</p>
-            </div>
-        </div>
-
-        <form id="noteForm" class="card form-card">
-            <h3>💌 Write something beautiful</h3>
-
-            <label>Note title
-                <input id="noteTitle" type="text" required maxlength="90" placeholder="e.g. My future plans...">
-            </label>
-
-            <label>Your thoughts ✍️
-                <textarea id="noteBody" rows="6" required placeholder="Write anything you want to remember..."></textarea>
-            </label>
-
-            <button class="primary-btn" type="submit">💖 Save My Note</button>
-        </form>
-
-        <div id="noteList" class="item-list"></div>
-    </section>
-
-    <!-- BACKUP -->
-    <section class="card backup-card">
-        <div>
-            <h3>🎁 Keep your memories safe</h3>
-            <p class="muted">Download a backup or restore your saved SECUE data.</p>
-        </div>
-
-        <div class="backup-actions">
-            <button id="exportBtn" class="outline-btn" type="button">📥 Export Backup</button>
-
-            <button id="importBtn" class="outline-btn" type="button">📤 Import Backup</button>
-
-            <input id="importFile" type="file" accept=".json,application/json" hidden>
-        </div>
-    </section>
-
-    <footer class="footer-note">
-        <p>Made with lots of love 💗 and a little magic ✨</p>
-        <p>SECUE © 2026 · Your life, beautifully organised 🌷</p>
-    </footer>
-
-</main>
-
-<script src="app.js"></script>
+        <section class="backup-card">
+            <div><h2>Keep your data safe</h2><p class="muted">Export or restore your SECUE reminders, tasks and notes.</p></div>
+            <div class="backup-actions"><button id="exportBtn" class="outline-btn" type="button">Export Backup</button><button id="importBtn" class="outline-btn" type="button">Import Backup</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+        </section>
+    </main>
+    <script src="app.js"></script>
 </body>
 </html>

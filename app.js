@@ -93,8 +93,8 @@ function applyTheme(theme) {
 
     if (themeToggle) {
         themeToggle.textContent = theme === "dark"
-            ? "☀️ Light Mode"
-            : "🌙 Dark Mode";
+            ? "☀ Light mode"
+            : "☾ Dark mode";
     }
 
     localStorage.setItem(STORAGE.theme, theme);
@@ -128,25 +128,99 @@ document.querySelectorAll(".tab").forEach(button => {
     });
 });
 
+document.querySelectorAll("[data-open-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+        const targetTab = document.querySelector(`.tab[data-tab="${button.dataset.openTab}"]`);
+        targetTab?.click();
+        if (button.dataset.openTab === "tasks") {
+            document.getElementById("taskTitle")?.focus({ preventScroll: true });
+        }
+    });
+});
+
+document.getElementById("addNew")?.addEventListener("click", () => {
+    document.querySelector('.tab[data-tab="tasks"]')?.click();
+    document.getElementById("taskTitle")?.focus({ preventScroll: true });
+});
+
+document.getElementById("profileButton")?.addEventListener("click", () => {
+    const menu = document.querySelector(".utility-row");
+    const isOpen = menu.classList.toggle("open");
+    document.getElementById("profileButton").setAttribute("aria-expanded", String(isOpen));
+});
+
+document.addEventListener("click", event => {
+    const menu = document.querySelector(".utility-row");
+    if (!menu?.classList.contains("open")) return;
+    if (event.target.closest(".utility-row, #profileButton")) return;
+    menu.classList.remove("open");
+    document.getElementById("profileButton")?.setAttribute("aria-expanded", "false");
+});
+
 /* =========================================
    DASHBOARD STATS
 ========================================= */
 
 function renderStats() {
-    const pending = tasks.filter(task => !task.completed).length;
-    const completed = tasks.filter(task => task.completed).length;
-
-    document.getElementById("pendingCount").textContent = pending;
-    document.getElementById("doneCount").textContent = completed;
-    document.getElementById("reminderCount").textContent = reminders.length;
-
+    const now = new Date();
     document.getElementById("todayLabel").textContent =
-        new Date().toLocaleDateString("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "long"
-        }) + " 📅";
+        `${now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · ${now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}`;
 }
+
+function renderDashboard() {
+    const reminderPreview = document.getElementById("dashboardReminders");
+    const upcoming = [...reminders]
+        .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`))
+        .slice(0, 3);
+
+    reminderPreview.innerHTML = upcoming.length
+        ? upcoming.map((reminder, index) => `
+            <article class="reminder-preview">
+                <h3>${escapeHTML(reminder.title)}</h3>
+                <span class="preview-bell" aria-hidden="true">♧</span>
+                <span class="preview-time">◷ ${escapeHTML(formatDisplayTime(reminder.time))} · ${escapeHTML(formatDisplayDate(reminder.date))}</span>
+                <span class="preview-tag">${index === 0 ? "Upcoming" : "Reminder"}</span>
+            </article>
+        `).join("")
+        : '<div class="preview-empty">Your morning is clear.<br>Add a reminder to keep a moment in view.</div>';
+
+    const completed = tasks.filter(task => task.completed).length;
+    const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+    document.getElementById("taskProgressLabel").textContent =
+        `${completed} of ${tasks.length} Completed (${progress}%)`;
+    document.getElementById("taskProgressBar").style.width = `${progress}%`;
+
+    const taskPreview = document.getElementById("dashboardTasks");
+    taskPreview.innerHTML = tasks.length
+        ? tasks.slice(0, 6).map(task => `
+            <div class="task-preview ${task.completed ? "done" : ""}">
+                <input type="checkbox" data-action="toggle-task" data-id="${task.id}" ${task.completed ? "checked" : ""} aria-label="Mark ${escapeHTML(task.title)} as completed">
+                <label>${escapeHTML(task.title)}</label>
+            </div>
+        `).join("")
+        : '<div class="preview-empty">No tasks yet.<br>Add one small thing to your list.</div>';
+
+    const notePreview = document.getElementById("dashboardNotes");
+    notePreview.innerHTML = notes.length
+        ? [...notes].reverse().slice(0, 2).map(note => `
+            <article class="note-preview">
+                <span class="note-pin" aria-hidden="true"></span>
+                <h3>${escapeHTML(note.title)}</h3>
+                <p>${escapeHTML(note.body)}</p>
+            </article>
+        `).join("")
+        : '<div class="note-empty">Your quick notes will sit here.<br>Save a thought to pin it to the board.</div>';
+}
+
+document.getElementById("dashboardTasks")?.addEventListener("change", event => {
+    const checkbox = event.target.closest('input[data-action="toggle-task"]');
+    if (!checkbox) return;
+    const task = tasks.find(item => item.id === checkbox.dataset.id);
+    if (!task) return;
+    task.completed = checkbox.checked;
+    saveData();
+    renderAll();
+});
 
 /* =========================================
    REMINDERS ⏰
@@ -859,6 +933,7 @@ importFile.addEventListener("change", async () => {
 
 function renderAll() {
     renderStats();
+    renderDashboard();
     renderReminders();
     renderTasks();
     renderNotes();
