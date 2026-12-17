@@ -3,7 +3,7 @@
    SECUE 🎀 - SERVICE WORKER
 ========================================= */
 
-const CACHE_NAME = "secue-cache-v2";
+const CACHE_NAME = "secue-cache-v9";
 
 const APP_FILES = [
     "./",
@@ -11,7 +11,8 @@ const APP_FILES = [
     "./style.css",
     "./app.js",
     "./manifest.json",
-    "./icon.svg"
+    "./icon.svg",
+    "./assets/secue-logo-blended.png"
 ];
 
 // INSTALL: Save app files for offline use

@@ -13,12 +13,11 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="decor decor-clock clock-a" aria-hidden="true"><i></i><b></b></div>
-  <div class="decor decor-clock clock-b" aria-hidden="true"><i></i><b></b></div>
-  <div class="decor decor-clock clock-c" aria-hidden="true"><i></i><b></b></div>
-  <div class="decor decor-clock clock-d" aria-hidden="true"><i></i><b></b></div>
-  <div class="decor decor-bell bell-a" aria-hidden="true">🔔</div>
-  <div class="decor decor-bell bell-b" aria-hidden="true">🔔</div>
+  <div class="decor-bell bell-a" aria-hidden="true"><span class="bell-bow"></span><span class="bell-dome"></span><span class="bell-clapper"></span></div>
+  <div class="decor-bell bell-b" aria-hidden="true"><span class="bell-bow"></span><span class="bell-dome"></span><span class="bell-clapper"></span></div>
+  <div class="decor-flower flower-a" aria-hidden="true">✿</div>
+  <div class="decor-flower flower-b" aria-hidden="true">✿</div>
+  <div class="decor-flower flower-c" aria-hidden="true">❀</div>
   <div class="decor decor-gear gear-a" aria-hidden="true">⚙</div>
   <div class="decor decor-gear gear-b" aria-hidden="true">⚙</div>
   <div class="decor decor-check check-a" aria-hidden="true">✓</div>
@@ -26,10 +25,10 @@
 
   <header class="topbar">
     <button class="brand" type="button" data-go="dashboard" aria-label="SECUE dashboard">
-      <span class="brand-icon">🎀</span>
-      <span class="brand-copy"><strong>SECUE.</strong><small>Your little happy space ✨</small></span>
+      <img class="brand-logo" src="assets/secue-logo-blended.png" alt="SeCue logo: Set • Remind • Stay on Track" width="1600" height="900">
     </button>
     <div class="header-actions">
+        <div class="quickbar"><button id="quickAdd" type="button" aria-label="Quick Add"><span class="quick-add-plus">+</span><span>Quick Add</span><i aria-hidden="true">🎀</i></button></div>
       <button id="themeToggle" class="outline-btn" type="button">🌙 Dark Mode</button>
       <button id="notifyBtn" class="outline-btn" type="button">🔔 Enable Notifications</button>
     </div>
@@ -44,7 +43,7 @@
             <h1>Hello, beautiful! <span>💗</span></h1>
             <p>Make today count, one little step at a time. You've got this! 🦋</p>
           </div>
-          <div class="welcome-wheel" aria-hidden="true"><span>🌸</span><i>✦</i><b>💗</b></div>
+          <div class="welcome-wheel mickey-clock" aria-hidden="true"><span class="clock-ear ear-left"></span><span class="clock-ear ear-right"></span><span class="clock-face"><i class="clock-hand clock-hour"></i><i class="clock-hand clock-minute"></i><b class="clock-pin"></b><em>✦</em></span></div>
           <div class="date-chip" id="todayLabel">Thursday, 17 December 📅</div>
         </article>
 
@@ -72,6 +71,7 @@
       <section class="calendar-card card">
         <div class="calendar-heading">
           <div><p class="eyebrow">PLAN YOUR LITTLE MOMENTS 🌼</p><h2>My Calendar 📅</h2></div>
+          <div class="calendar-mickey-clock" aria-hidden="true"><span class="clock-ear ear-left"></span><span class="clock-ear ear-right"></span><span class="clock-face"><i class="clock-hand clock-hour"></i><i class="clock-hand clock-minute"></i><b class="clock-pin"></b></span></div>
           <div class="calendar-navigation"><button id="prevMonth" type="button" aria-label="Previous month">‹</button><button id="nextMonth" type="button" aria-label="Next month">›</button></div>
         </div>
         <div class="calendar-month" id="calendarMonth">December 2026</div>
@@ -126,7 +126,6 @@
     <footer class="footer-note"><p>Made with lots of love 💗 and a little magic ✨</p><p>SECUE © 2026 · Your life, beautifully organised 🌷</p></footer>
   </main>
 
-  <div class="quickbar"><button id="quickAdd" type="button" aria-label="Quick add">+</button><button id="commandOpen" type="button" class="command-placeholder">Work with Codex</button><span class="quickbar-icons">☷　🎙️</span><button id="commandSend" type="button" aria-label="Open quick actions">↑</button></div>
   <dialog id="quickDialog" class="quick-dialog"><form method="dialog" class="dialog-head"><strong>What would you like to add?</strong><button aria-label="Close">×</button></form><div class="quick-options"><button type="button" data-quick="tasks">✅ New task</button><button type="button" data-quick="reminders">🔔 New reminder</button><button type="button" data-quick="notes">📝 New note</button></div><form id="commandForm" class="command-form"><label for="commandInput">Quick note or task</label><input id="commandInput" placeholder="e.g. Call mum tomorrow"><button type="submit">Add</button></form></dialog>
   <script src="app.js"></script>
 </body>

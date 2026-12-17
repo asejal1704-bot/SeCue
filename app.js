@@ -656,8 +656,6 @@ function renderNotes() {
 /* QUICK ADD */
 const quickDialog = document.getElementById("quickDialog");
 document.getElementById("quickAdd")?.addEventListener("click", () => quickDialog.showModal());
-document.getElementById("commandOpen")?.addEventListener("click", () => quickDialog.showModal());
-document.getElementById("commandSend")?.addEventListener("click", () => quickDialog.showModal());
 document.querySelectorAll("[data-quick]").forEach(button => {
     button.addEventListener("click", () => {
         const target = button.dataset.quick;
